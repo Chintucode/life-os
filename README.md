@@ -6,6 +6,47 @@ A personal operating system built as a full-stack PWA — habit tracking, journa
 
 ---
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/00-login.png" width="200"/><br/>
+      <b>Login</b><br/>
+      <sub>Clean sign-in screen with orb branding. Supports username/password and optional Firebase Google login.</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/01-dashboard.png" width="200"/><br/>
+      <b>Dashboard</b><br/>
+      <sub>Daily greeting, Aura orb, quick-log bar (Expense · Habit · Mood · Intention), and today's summary.</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/02-habits.png" width="200"/><br/>
+      <b>Habits</b><br/>
+      <sub>Weekly habit grid, perfect-day streak, show-up streak, and today/week completion rings.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/04-aura.png" width="200"/><br/>
+      <b>Aura</b><br/>
+      <sub>Animated gradient orb driven by Discipline · Mindfulness · Intent scores. Week/Month/Year range views.</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/05-treasury.png" width="200"/><br/>
+      <b>Treasury</b><br/>
+      <sub>Wallet with income, budget, and savings target. Available capital, daily spend, and debt tracking.</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/09-settings.png" width="200"/><br/>
+      <b>Settings</b><br/>
+      <sub>Account, appearance, reflections schedule, lock screen, AI usage, and full data export.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Features
 
 ### Daily Tracking

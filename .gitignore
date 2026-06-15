@@ -28,3 +28,6 @@ Thumbs.db
 # Claude Code local settings
 .claude/
 .cleanup/
+
+# Screenshot tooling (node_modules only, docs/screenshots is tracked)
+/screenshots/
