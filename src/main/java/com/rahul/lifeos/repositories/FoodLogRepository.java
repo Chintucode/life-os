@@ -1,0 +1,7 @@
+package com.rahul.lifeos.repositories;
+import com.rahul.lifeos.models.*;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+public interface FoodLogRepository extends JpaRepository<FoodLog, Long> {
+    List<FoodLog> findAllByUsername(String username);
+}

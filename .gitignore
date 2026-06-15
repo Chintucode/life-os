@@ -1,0 +1,30 @@
+# Maven build output
+target/
+*.class
+*.jar
+*.war
+
+# Secrets & credentials — never commit these
+.env
+.env.local
+google-services.json
+firebase-service-account.json
+src/main/resources/firebase-service-account.json
+
+# Local Spring Boot overrides
+src/main/resources/application-local.properties
+src/main/resources/application-local.yml
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/
+.cleanup/

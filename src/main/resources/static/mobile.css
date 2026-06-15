@@ -1,0 +1,730 @@
+/* =============================================================================
+   LIFE OS — MOBILE.CSS
+   Apple-inspired mobile redesign
+   Calm · minimal · habit-first · 56px touch targets throughout
+   All rules scoped to ≤768px so desktop is unaffected.
+   ============================================================================= */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SECTION MAP
+   1.  Layout shell
+   2.  Typography scale
+   3.  Tiles & cards
+   4.  Buttons & touch targets
+   5.  Form inputs (16px font prevents iOS auto-zoom)
+   6.  Dashboard — hero greeting
+   7.  Dashboard — Aura preview (1-col on mobile)
+   8.  Dashboard — Pulse grid (4-col → 2×2)
+   9.  Dashboard — Wallet + Lines (2-col → stacked)
+   10. Habits page — streak hero
+   11. Habits page — rings row (compact)
+   12. Habits page — habit list rows (large tap)
+   13. Habits page — pillar tabs
+   14. Treasury — hero row
+   15. Treasury — stats grid (3-col → 2+1)
+   16. Treasury — allocation grid
+   17. Quick-log bar positioning
+   18. Bottom sheet polish
+   19. Overlay → sheet adaptation
+   20. Command palette
+   21. Heatmap
+   22. Section spacing
+   23. Scrollbars
+───────────────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+
+  /* ── 1. LAYOUT SHELL ────────────────────────────────────────────────────── */
+
+  .aurora-shell {
+    overflow-x: hidden;
+  }
+
+  .aurora-page {
+    /* Override desktop max-width / centering */
+    max-width: 100% !important;
+    margin: 0 !important;
+    /* Tighter horizontal gutter, lighter top breathing room */
+    padding-top: 20px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    /* Bottom: tab bar (56px) + comfortable gap + safe-area */
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* ── 2. TYPOGRAPHY SCALE ────────────────────────────────────────────────── */
+
+  /* Display headline — used on Habits hero */
+  .t-display {
+    font-size: clamp(32px, 8vw, 44px) !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.03em !important;
+  }
+
+  /* Section headings */
+  .t-h1 { font-size: clamp(26px, 6vw, 34px) !important; }
+  .t-h2 { font-size: clamp(22px, 5vw, 28px) !important; }
+  .t-h3 { font-size: 17px !important; font-weight: 600 !important; }
+
+  /* Eyebrow — slightly larger on mobile for readability */
+  .eyebrow { font-size: 10px !important; letter-spacing: 0.10em !important; }
+
+  /* Body copy — comfortable reading size */
+  .t-body { font-size: 15px !important; line-height: 1.6 !important; }
+  .t-meta { font-size: 12px !important; }
+
+  /* ── 3. TILES & CARDS ───────────────────────────────────────────────────── */
+
+  .tile {
+    padding: 16px !important;
+    border-radius: 16px !important;
+  }
+
+  .tile-lg {
+    padding: 18px 16px !important;
+    border-radius: 18px !important;
+  }
+
+  /* Disable desktop magnetic-hover tilt — no pointer on touch */
+  .is-magnetic {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* ── 4. BUTTONS & TOUCH TARGETS ─────────────────────────────────────────── */
+
+  /* Every interactive button gets Apple's 44px minimum */
+  .btn-primary,
+  .btn-ghost,
+  .btn-secondary {
+    min-height: 44px !important;
+    padding: 12px 22px !important;
+    font-size: 15px !important;
+    border-radius: 14px !important;
+  }
+
+  .btn-link {
+    min-height: 36px !important;
+    font-size: 13px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  /* ── 5. FORM INPUTS ─────────────────────────────────────────────────────── */
+
+  /* 16px minimum prevents iOS Safari from zooming on focus */
+  .field {
+    font-size: 16px !important;
+    min-height: 48px !important;
+    padding: 12px 14px !important;
+    border-radius: 12px !important;
+  }
+
+  .field-label {
+    font-size: 12px !important;
+  }
+
+  /* Fix inline-width inputs in treasury (income / savings) */
+  #incomeInput,
+  #savingsInput {
+    width: 100% !important;
+    font-size: 16px !important;
+  }
+
+  /* ── 6. DASHBOARD — HERO GREETING ───────────────────────────────────────── */
+
+  /* Section spacing inside the Today page */
+  #welcomeBanner,
+  #reflPromptBanner,
+  #intentionStrip,
+  #insightStrip {
+    margin-bottom: 28px !important;
+  }
+
+  /* Welcome banner: make it a bit more compact */
+  #welcomeBanner .tile-lg {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+  }
+
+  /* ── 7. DASHBOARD — AURA PREVIEW ────────────────────────────────────────── */
+
+  /* Desktop: 2-col grid (orb + text). Mobile: stack vertically */
+  #dashAuraGrid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+    padding: 28px 0 !important;
+  }
+
+  /* Smaller orb on mobile */
+  #dashAuraGrid .orb-stage {
+    height: 160px !important;
+  }
+
+  /* Aura stats row */
+  #dashAuraGrid [style*="display:flex;gap:24px"] {
+    gap: 16px !important;
+  }
+
+  /* ── 8. DASHBOARD — PULSE GRID ──────────────────────────────────────────── */
+
+  /* Desktop: 4-col. Mobile: 2×2 grid */
+  #pulseGrid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* Pulse tiles — smaller number, more compact */
+  #pulseGrid .tile {
+    height: auto !important;
+    min-height: 100px !important;
+    padding: 14px !important;
+  }
+
+  #pulseGrid .t-num {
+    font-size: 22px !important;
+  }
+
+  /* ── 9. DASHBOARD — WALLET + LINES ─────────────────────────────────────── */
+
+  /* Desktop: 1.4fr 1fr side-by-side. Mobile: stacked */
+  #dashWalletGrid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Wallet hero number on dashboard tile */
+  .t-num-xl {
+    font-size: clamp(28px, 8vw, 40px) !important;
+  }
+
+  /* ── 10. HABITS — STREAK HERO ───────────────────────────────────────────── */
+
+  #streakHero {
+    padding: 24px 0 20px !important;
+    margin-bottom: 0 !important;
+  }
+
+  #streakHeroNum {
+    font-size: clamp(60px, 16vw, 88px) !important;
+  }
+
+  #streakHeroSub {
+    font-size: 13px !important;
+  }
+
+  /* ── 11. HABITS — RINGS ROW ─────────────────────────────────────────────── */
+
+  /* 3 × 160px rings in a row — scale them down to fit */
+  #ringsRow {
+    gap: 0 !important;
+    padding: 20px 0 !important;
+    margin-bottom: 28px !important;
+    justify-content: space-around !important;
+  }
+
+  /* Scale each ring SVG wrapper to 65% to keep 3 on screen */
+  #ringsRow > div {
+    transform: scale(0.65);
+    transform-origin: center top;
+    /* Compensate the margin collapse from scaling */
+    margin-bottom: -40px;
+  }
+
+  /* Wrapper that holds all three rings */
+  #ringsRow {
+    padding-bottom: 0 !important;
+  }
+
+  /* ── 12. HABITS — LIST ROWS ─────────────────────────────────────────────── */
+
+  /* Each habit row: minimum 60px height, generous padding for fat fingers */
+  #habitList [data-action="habit-toggle"] {
+    min-height: 60px !important;
+    padding: 16px 18px !important;
+    gap: 14px !important;
+  }
+
+  /* Habit check button — slightly larger tap target */
+  #habitList .habit-check {
+    width: 28px !important;
+    height: 28px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Habit name */
+  #habitList [data-action="habit-toggle"] > div > div:first-child {
+    font-size: 16px !important;
+    font-weight: 500 !important;
+  }
+
+  /* Day dot strip — slightly larger on mobile */
+  #habitList span[style*="width:18px"] {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 9px !important;
+  }
+
+  /* Streak number */
+  #habitList .t-num {
+    font-size: 16px !important;
+  }
+
+  /* Empty state padding */
+  #habitList > div[style*="padding:48px"] {
+    padding: 36px 24px !important;
+  }
+
+  /* Section header for habits count */
+  #habitsCount { font-size: 12px !important; }
+
+  /* ── 13. HABITS — PILLAR TABS ───────────────────────────────────────────── */
+
+  /* Pillar tab strip — smaller pills, scrollable */
+  .pillar-tab {
+    padding: 8px 14px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Ensure the tab container scrolls without clipping */
+  [style*="overflow-x:auto"] {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Pillar panel — tighter cards */
+  #pillarPanel .tile-lg {
+    padding: 16px !important;
+  }
+
+  /* ── 14. TREASURY — HERO ROW ────────────────────────────────────────────── */
+
+  /* Desktop: flex row with number + button side by side.
+     Mobile: stack so the number gets full width */
+  #treasuryHeroRow {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+  }
+
+  /* The "Add expense" button gets full width */
+  #treasuryHeroRow .btn-primary {
+    width: 100% !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  /* Hero month-spend number — scale down on narrow screens */
+  #heroMonthSpend {
+    font-size: clamp(44px, 11vw, 64px) !important;
+  }
+
+  /* ── 15. TREASURY — STATS GRID (Capital · Today · Saved) ───────────────── */
+
+  /* Desktop: 3-col. Mobile: 2-col with "Saved" spanning full width */
+  #treasuryStatsGrid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    margin-bottom: 32px !important;
+  }
+
+  /* Third tile (Saved) spans the full row */
+  #treasuryStatsGrid > div:nth-child(3) {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Stat numbers inside those tiles */
+  #capitalNum,
+  #todayNum,
+  #savedNum {
+    font-size: 30px !important;
+  }
+
+  /* ── 16. TREASURY — ALLOCATION GRID ─────────────────────────────────────── */
+
+  /* Already 2-col — keep as-is, just tighten gap */
+  #allocGrid {
+    gap: 8px !important;
+  }
+
+  /* Income / budget editor — stack fields vertically */
+  #incomeInput,
+  #savingsInput {
+    font-size: 16px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Debt NL input area */
+  #debtNLInline {
+    font-size: 15px !important;
+  }
+
+  /* ── 17. QUICK-LOG BAR POSITIONING ─────────────────────────────────────── */
+
+  /* Push the floating quick-log bar above the tab bar.
+     Tab bar = 56px + safe-area; add 12px gap = 68px + safe-area */
+  .ql-wrap {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    width: calc(100vw - 16px) !important;
+    left: 8px !important;
+    transform: none !important;
+    right: 8px !important;
+  }
+
+  /* ── 18. BOTTOM SHEET POLISH ────────────────────────────────────────────── */
+
+  .bottom-sheet {
+    border-radius: 24px 24px 0 0 !important;
+    max-height: 92dvh !important;
+  }
+
+  /* Give the sheet body room to breathe + safe-area */
+  .sheet-body {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .sheet-header {
+    padding: 16px 20px 12px !important;
+  }
+
+  .sheet-title {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+  }
+
+  /* More sheet — nav items: wider tap target */
+  .more-nav-item {
+    padding: 14px 16px !important;
+    min-height: 56px !important;
+    align-items: center !important;
+  }
+
+  .more-nav-label {
+    font-size: 15px !important;
+    font-weight: 500 !important;
+  }
+
+  .more-nav-desc {
+    font-size: 12px !important;
+  }
+
+  .more-nav-icon-wrap {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 12px !important;
+  }
+
+  .more-nav-icon {
+    font-size: 20px !important;
+  }
+
+  /* ── 19. OVERLAY → SHEET ADAPTATION ────────────────────────────────────── */
+
+  /* bottomSheet.js converts .lifeos-overlay data-open="true" to .bottom-sheet.
+     These rules polish the inner card for mobile presentation. */
+
+  /* The inner wrapper that modals put their card in */
+  .lifeos-overlay.bottom-sheet > div,
+  .lifeos-overlay.is-open > div {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* The card itself */
+  .lifeos-overlay > div > div[style*="background:var(--bg-elev-2)"] {
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-radius: 0 !important;
+  }
+
+  /* Modals: ensure the close button is large enough */
+  [data-action$="-close"] {
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+
+  /* ── 20. COMMAND PALETTE / SPOTLIGHT ─────────────────────────────────────── */
+
+  #spotlight,
+  .spotlight-modal {
+    top: 8px !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    transform: none !important;
+    border-radius: 20px !important;
+  }
+
+  /* ── 21. HEATMAP ─────────────────────────────────────────────────────────── */
+
+  /* Already set to 10-col in styles.css — keep, just ensure cells are large enough */
+  .heatmap-cell {
+    min-width: 14px !important;
+    min-height: 14px !important;
+    border-radius: 3px !important;
+  }
+
+  /* ── 22. SECTION SPACING ─────────────────────────────────────────────────── */
+
+  /* Apple's content rhythm: tighter sections on mobile */
+  .aurora-page > section,
+  .aurora-page .reveal,
+  .aurora-page .fade-in-up {
+    margin-bottom: 32px !important;
+  }
+
+  /* Reset for the last child so there's no double-padding at bottom */
+  .aurora-page > section:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  /* Section heading row — reduce gap */
+  section > div[style*="display:flex;align-items:baseline;justify-content:space-between"] {
+    margin-bottom: 14px !important;
+  }
+
+  /* ── 23. SCROLLBARS ─────────────────────────────────────────────────────── */
+
+  /* Hide scrollbar on horizontally-scrolling strip (pillar tabs, etc.) */
+  .overflow-x-scroll,
+  [style*="overflow-x:auto"] {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .overflow-x-scroll::-webkit-scrollbar,
+  [style*="overflow-x:auto"]::-webkit-scrollbar {
+    display: none;
+  }
+
+} /* end @media (max-width: 768px) */
+
+
+/* =============================================================================
+   TOUCH-SPECIFIC — hover: none + pointer: coarse
+   Removes hover effects that feel broken on touch, adds :active feedback
+   ============================================================================= */
+
+@media (hover: none) and (pointer: coarse) {
+
+  /* Disable desktop hover transforms entirely */
+  .is-magnetic:hover,
+  .tile:hover {
+    transform: none !important;
+  }
+
+  /* Invisible tap highlight (we use :active instead) */
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Visible pressed state — matches Apple's UIKit feel */
+  .btn-primary:active   { opacity: 0.78; }
+  .btn-ghost:active     { opacity: 0.70; }
+  .btn-link:active      { opacity: 0.65; }
+  .tab-item:active      { opacity: 0.65; }
+
+  /* Habit rows — clear feedback when tapped */
+  #habitList [data-action="habit-toggle"]:active {
+    background: var(--fill-04) !important;
+  }
+
+  /* More nav items */
+  .more-nav-item:active {
+    background: var(--fill-04) !important;
+  }
+
+  /* Tiles that are tappable */
+  .tile[data-action]:active,
+  .tile-lg[data-action]:active {
+    opacity: 0.88;
+  }
+
+} /* end @media (hover: none) */
+
+/* =============================================================================
+   TOUCH-ACTION: MANIPULATION
+   Eliminates Android WebView's 300ms tap delay on interactive elements.
+   Without this, a quick single tap can be swallowed and no click fires.
+   ============================================================================= */
+
+@media (pointer: coarse) {
+  /* Every interactive element should respond instantly */
+  a, button, [role="button"],
+  [data-action], [data-habit-id], [data-habit-day],
+  [data-cond], [data-med],
+  .tab-item, .more-nav-item,
+  .ob-check-item, .ob-act-card, .ob-goal-pill,
+  .pillar-tab, .ql-btn, .ql-mood {
+    touch-action: manipulation;
+  }
+
+  /* Ensure habit rows have no touch delay */
+  #habitList [data-action="habit-toggle"] {
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+
+  /* Ensure ob-check-items respond instantly — no label/input ghost-click delay */
+  .ob-check-item {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Ensure the hidden checkbox input doesn't intercept the tap */
+  .ob-check-item input[type="checkbox"],
+  .ob-check-item input[type="radio"] {
+    pointer-events: none;
+  }
+}
+
+/* =============================================================================
+   SWIPE-TO-COMPLETE — habit rows (mobile only)
+   JS hooks onto touchstart/touchmove/touchend.
+   These classes are toggled programmatically by habits.js.
+   ============================================================================= */
+
+/* The row itself must clip the swipe reveal */
+.habit-swipe-row {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+}
+
+/* Green "done" background revealed by swiping right */
+.habit-swipe-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(52, 211, 153, 0.12);
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+  pointer-events: none;
+}
+.habit-swipe-bg .swipe-icon {
+  font-size: 20px;
+  color: #34d399;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* The foreground content slides with the swipe */
+.habit-swipe-content {
+  position: relative;
+  z-index: 1;
+  transition: transform 0ms; /* set by JS during drag, spring back on release */
+  will-change: transform;
+}
+.habit-swipe-content.snapping {
+  transition: transform 380ms var(--ease-out);
+}
+
+/* When row crosses the threshold — bg becomes visible */
+.habit-swipe-row.swiping .habit-swipe-bg { opacity: 1; }
+
+/* Completion flash — brief green fill before reverting */
+@keyframes habit-complete-flash {
+  0%   { background: rgba(52, 211, 153, 0.18); }
+  100% { background: transparent; }
+}
+.habit-swipe-row.flash-complete {
+  animation: habit-complete-flash 500ms var(--ease-out) forwards;
+}
+
+/* =============================================================================
+   PULL-TO-REFRESH INDICATOR — Today + Habits pages
+   The .ptr-indicator is injected at the top of .aurora-page by main.js.
+   ============================================================================= */
+
+.ptr-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 0;
+  overflow: hidden;
+  transition: height 220ms var(--ease-out);
+  opacity: 0;
+}
+.ptr-indicator.ptr-visible {
+  height: 52px;
+  opacity: 1;
+}
+.ptr-indicator.ptr-releasing {
+  height: 52px;
+  opacity: 1;
+}
+
+/* Mini orb used as the pull indicator */
+.ptr-orb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    var(--aurora-1) 0%,
+    var(--aurora-2) 40%,
+    var(--aurora-3) 80%
+  );
+  box-shadow: 0 0 14px var(--aurora-glow-soft);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.ptr-indicator.ptr-visible .ptr-orb {
+  opacity: 1;
+  transform: scale(1);
+}
+.ptr-orb.ptr-spinning {
+  animation: orb-spin 0.8s linear infinite;
+}
+@keyframes orb-spin {
+  from { transform: rotate(0deg) scale(1); }
+  to   { transform: rotate(360deg) scale(1); }
+}
+
+/* =============================================================================
+   SECTION HEADER — tappable on mobile (whole row, not just a btn-link)
+   ============================================================================= */
+
+@media (max-width: 768px) {
+  .section-header {
+    /* Larger tap zone */
+    padding: 6px 0;
+    margin-bottom: 14px !important;
+  }
+
+  /* Slight active feedback */
+  .section-header:active {
+    opacity: 0.7;
+    transition: opacity 80ms ease-out;
+  }
+
+  /* Empty states — centered, full width, with good breathing room */
+  .empty-state {
+    padding: 48px 24px !important;
+  }
+
+  .empty-state-icon {
+    font-size: 44px !important;
+  }
+
+  .empty-state-title {
+    font-size: 16px !important;
+  }
+
+  .empty-state-body {
+    font-size: 13px !important;
+  }
+}

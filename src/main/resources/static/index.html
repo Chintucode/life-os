@@ -1,0 +1,87 @@
+<!doctype html>
+<html class="dark" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Life OS</title>
+
+    <!-- PWA -->
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Life OS" />
+
+    <!-- Inter as fallback (system uses SF Pro on Apple devices via the CSS stack) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./mobile.css" />
+  </head>
+
+  <body>
+
+    <div id="app">
+      <!-- Boot splash — quietly Apple. Replaced by JS on load. -->
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;">
+        <div style="text-align:center;animation:fade-in-up 0.6s cubic-bezier(0.16,1,0.3,1) both;">
+          <div style="width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#c4b5fd 0%,#818cf8 25%,#4338ca 55%,#1e1b4b 85%);margin:0 auto 22px;box-shadow:0 0 50px rgba(129,140,248,0.4);animation:orb-breathe 4.5s ease-in-out infinite;"></div>
+          <div style="font-size:15px;font-weight:500;letter-spacing:-0.01em;color:#f5f5f7;">Life OS</div>
+        </div>
+      </div>
+    </div>
+
+    <noscript>
+      <div style="color:#f5f5f7;padding:24px;font-family:-apple-system,system-ui,sans-serif;">Life OS needs JavaScript enabled.</div>
+    </noscript>
+
+    <!-- Scroll-reveal observer — toggles .is-visible on .reveal elements -->
+    <script>
+      (function () {
+        if (!("IntersectionObserver" in window)) return;
+        const obs = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add("is-visible");
+              obs.unobserve(e.target);
+            }
+          }
+        }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+        const watch = () => {
+          document.querySelectorAll(".reveal:not(.is-visible)").forEach((el) => obs.observe(el));
+        };
+        // Re-scan whenever the SPA swaps DOM. A MutationObserver (debounced via
+        // rAF) catches every render path — event-based re-scans raced the async
+        // renderer and left fresh .reveal elements stuck at opacity 0.
+        let scheduled = false;
+        const scheduleWatch = () => {
+          if (scheduled) return;
+          scheduled = true;
+          requestAnimationFrame(() => { scheduled = false; watch(); });
+        };
+        document.addEventListener("DOMContentLoaded", () => {
+          watch();
+          const app = document.getElementById("app");
+          if (app) new MutationObserver(scheduleWatch).observe(app, { childList: true, subtree: true });
+        });
+        setTimeout(watch, 100);
+      })();
+    </script>
+
+    <!-- Service worker — installs Life OS as a PWA, enables offline shell -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(err => console.warn("SW registration failed", err));
+        });
+      }
+    </script>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
