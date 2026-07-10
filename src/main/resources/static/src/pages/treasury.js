@@ -123,26 +123,43 @@ export const treasuryPage = {
         </div>
       </section>
 
-      <!-- Income / Budget editor (collapsible row) -->
+      <!-- Income / Budget editor — collapsed to a summary row once configured;
+           expands via "Edit" or automatically on first run -->
       <section class="reveal" style="margin-bottom:56px;">
-        <div class="tile tile-lg" style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;">
-          <div style="display:flex;gap:32px;align-items:center;flex-wrap:wrap;">
-            <div>
-              <div class="eyebrow" style="margin-bottom:6px;">Monthly income</div>
-              <input type="number" id="incomeInput" class="field" style="width:150px;font-size:18px;font-weight:500;" placeholder="0" />
-            </div>
-            <div>
-              <div class="eyebrow" style="margin-bottom:6px;">Monthly budget</div>
-              <input type="number" id="budgetInput" class="field" style="width:150px;font-size:18px;font-weight:500;" placeholder="0" />
-              <div class="t-meta" style="font-size:10px;margin-top:4px;">Drives the Today page's daily bar</div>
-            </div>
-            <div>
-              <div class="eyebrow" style="margin-bottom:6px;">Savings target</div>
-              <input type="number" id="savingsInput" class="field" style="width:150px;font-size:18px;font-weight:500;" placeholder="0" />
-            </div>
+
+        <!-- Collapsed summary (shown when wallet is configured) -->
+        <div id="walletSummaryRow" class="tile" style="display:none;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:18px 24px;">
+          <div style="display:flex;gap:32px;flex-wrap:wrap;">
+            <div><div class="eyebrow" style="font-size:10px;margin-bottom:4px;">Income</div><div class="t-num" style="font-size:18px;" id="walletSumIncome">—</div></div>
+            <div><div class="eyebrow" style="font-size:10px;margin-bottom:4px;">Budget</div><div class="t-num" style="font-size:18px;" id="walletSumBudget">—</div></div>
+            <div><div class="eyebrow" style="font-size:10px;margin-bottom:4px;">Savings target</div><div class="t-num" style="font-size:18px;" id="walletSumSavings">—</div></div>
           </div>
-          <button class="btn-primary" data-action="wallet-save" style="padding:10px 18px;">Save</button>
+          <button class="btn-ghost" data-action="wallet-edit-open" style="padding:8px 18px;font-size:13px;">Edit</button>
         </div>
+
+        <!-- Expanded editor (first run, or after tapping Edit) -->
+        <div id="walletEditorCard" class="tile tile-lg" style="display:none;">
+          <div class="eyebrow" id="walletEditorTitle" style="margin-bottom:16px;">Set up your wallet · 30 seconds</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+            <div style="display:flex;gap:32px;align-items:center;flex-wrap:wrap;">
+              <div>
+                <div class="eyebrow" style="margin-bottom:6px;">Monthly income</div>
+                <input type="number" id="incomeInput" class="field" style="width:150px;font-size:18px;font-weight:500;" placeholder="0" />
+              </div>
+              <div>
+                <div class="eyebrow" style="margin-bottom:6px;">Monthly budget</div>
+                <input type="number" id="budgetInput" class="field" style="width:150px;font-size:18px;font-weight:500;" placeholder="0" />
+                <div class="t-meta" style="font-size:10px;margin-top:4px;">Drives the Today page's daily bar</div>
+              </div>
+              <div>
+                <div class="eyebrow" style="margin-bottom:6px;">Savings target</div>
+                <input type="number" id="savingsInput" class="field" style="width:150px;font-size:18px;font-weight:500;" placeholder="0" />
+              </div>
+            </div>
+            <button class="btn-primary" data-action="wallet-save" style="padding:10px 18px;">Save</button>
+          </div>
+        </div>
+
       </section>
 
       <!-- Where it went — actual spend by category, no percentage theory -->
@@ -301,6 +318,7 @@ export const treasuryPage = {
     // ── Load all data in parallel ──────────────────────────────────────
     let wallet = { income: 0, budget: 0, savings: 0, categories: [], debts: [] };
     let expenses = [];
+    let walletEditing = false; // true while the user has the editor expanded
 
     async function loadAll() {
       const [walletRes, expRes] = await Promise.all([api("/wallet"), api("/expenses")]);
@@ -351,10 +369,26 @@ export const treasuryPage = {
       const capitalSub = document.getElementById("capitalSub");
       capitalSub.textContent = totalDebtEmi > 0 ? `After ${fmtINR(totalDebtEmi)} in EMIs and this month's spend.` : `Income minus this month's spend.`;
 
-      // Income/Budget/Savings inputs
+      // Income/Budget/Savings — collapsed summary once configured, else setup card
       document.getElementById("incomeInput").value   = wallet.income   || "";
       document.getElementById("budgetInput").value   = wallet.budget   || "";
       document.getElementById("savingsInput").value  = wallet.savings  || "";
+      const configured = Number(wallet.income||0) > 0 || Number(wallet.budget||0) > 0 || Number(wallet.savings||0) > 0;
+      const summaryRow = document.getElementById("walletSummaryRow");
+      const editorCard = document.getElementById("walletEditorCard");
+      const editorTtl  = document.getElementById("walletEditorTitle");
+      if (summaryRow && editorCard) {
+        const showEditor = walletEditing || !configured;
+        editorCard.style.display = showEditor ? "block" : "none";
+        summaryRow.style.display = showEditor ? "none" : "flex";
+        if (editorTtl) editorTtl.textContent = configured ? "Edit wallet" : "Set up your wallet · 30 seconds";
+        if (!showEditor) {
+          const se = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v > 0 ? fmtINR(v) : "—"; };
+          se("walletSumIncome",  Number(wallet.income  || 0));
+          se("walletSumBudget",  Number(wallet.budget  || 0));
+          se("walletSumSavings", Number(wallet.savings || 0));
+        }
+      }
 
       // Where it went
       renderWhereItWent(expenses, ym);
@@ -597,6 +631,14 @@ export const treasuryPage = {
       if (action === "debt-add-open")  { e.preventDefault(); openDebt(); return; }
       if (action === "debt-add-close") { e.preventDefault(); closeDebt();return; }
 
+      if (action === "wallet-edit-open") {
+        e.preventDefault();
+        walletEditing = true;
+        renderAll();
+        document.getElementById("incomeInput")?.focus();
+        return;
+      }
+
       if (action === "wallet-save") {
         e.preventDefault();
         const income  = Number(document.getElementById("incomeInput").value || 0);
@@ -604,6 +646,7 @@ export const treasuryPage = {
         const savings = Number(document.getElementById("savingsInput").value || 0);
         wallet = { ...wallet, income, budget, savings };
         await api("/wallet", "POST", wallet);
+        walletEditing = false; // re-collapse to the summary row
         showUndoToast("Wallet saved");
         renderAll();
         return;

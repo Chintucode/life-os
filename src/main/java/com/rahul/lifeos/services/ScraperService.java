@@ -1,6 +1,5 @@
 package com.rahul.lifeos.services;
 
-// ✨ THIS IS THE MISSING LINE!
 import com.rahul.lifeos.models.ProductPreview;
 
 import org.jsoup.Jsoup;
@@ -14,7 +13,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Service
-public class ScrapperServices {
+public class ScraperService {
 
     public ProductPreview scrapeProduct(String urlString) {
         ProductPreview preview = new ProductPreview();

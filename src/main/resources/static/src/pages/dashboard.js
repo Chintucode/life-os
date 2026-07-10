@@ -4,6 +4,7 @@ import { applyAura } from "../lib/orb.js";
 import { getToday as getTodayReflection, pendingPrompt, setMorning, setEvening, getSettings as getReflSettings, startScheduler } from "../lib/reflections.js";
 import { getCurrent as getCurrentInsight, localFallback as localInsightFallback } from "../lib/insights.js";
 import { todayCompletion, disciplineScore, mindfulnessScore, intentScore, dailyBudgetOf } from "../lib/score.js";
+import { maybeCelebrate } from "../lib/celebrate.js";
 
 // ── API helper ────────────────────────────────────────────────────────────
 async function api(endpoint, method = "GET", body = null) {
@@ -71,7 +72,8 @@ const QL_CSS = `
 <style id="ql-styles">
   .ql-wrap {
     position: fixed;
-    bottom: 72px;
+    /* 56px tab bar + 8px gap, plus the iPhone home-indicator inset */
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
     z-index: 900;
@@ -208,7 +210,7 @@ const QL_CSS = `
   .ql-mood-lbl { display: block; font-size: 9px; color: var(--text-tertiary); margin-top: 4px; }
   /* Toast */
   .ql-toast {
-    position: fixed; bottom: 140px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: calc(132px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
     background: var(--bg-glass-strong); border: 1px solid var(--fill-09);
     backdrop-filter: blur(24px); border-radius: 999px;
     padding: 8px 18px; font-size: 13px; color: var(--text-primary);
@@ -437,6 +439,14 @@ function mountQuickLog(habits) {
             const pv=document.querySelector('[data-pulse="habits"]'); if(pv) pv.textContent=`${done}/${total}`;
             const pb=document.querySelector('[data-pulse-bar="habits"]'); if(pb) pb.style.width=donePct+"%";
             qlToast(!wasDone ? "Done ✓" : "Unmarked");
+            // Perfect day — every habit ticked. Celebrate once per day.
+            if (!wasDone && total > 0 && done === total) {
+              maybeCelebrate(`perfect_${todayKey()}`, {
+                eyebrow: "Perfect day",
+                big: `${done}/${total}`,
+                line: "Every habit, done. Days like this compound.",
+              });
+            }
           } else {
             chip.classList.toggle("done", wasDone);
             if (chk) chk.textContent = wasDone ? "✓" : "";
@@ -608,7 +618,7 @@ export const dashboardPage = {
               <div class="t-num" style="font-size:26px;" data-pulse="${n.toLowerCase()}">
                 <span class="skeleton" style="width:48px;height:26px;display:inline-block;"></span>
               </div>
-              <div class="bar-track"><span class="bar-fill" data-pulse-bar="${n.toLowerCase()}" style="width:0%"></span></div>
+              <div class="bar-track"><span class="bar-fill bar-fill-aurora" data-pulse-bar="${n.toLowerCase()}" style="width:0%"></span></div>
             </div>
           `).join("")}
         </div>
@@ -627,7 +637,7 @@ export const dashboardPage = {
           <p id="walletSub" class="t-meta" style="margin-bottom:18px;">
             <span class="skeleton skeleton-text" style="width:60%;"></span>
           </p>
-          <div class="bar-track bar-track-lg"><span class="bar-fill" id="walletBar" style="width:0%"></span></div>
+          <div class="bar-track bar-track-lg"><span class="bar-fill bar-fill-aurora" id="walletBar" style="width:0%"></span></div>
           <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-tertiary);margin-top:8px;">
             <span id="walletBudgetText"></span>
             <span id="walletPct"></span>
@@ -689,7 +699,7 @@ export const dashboardPage = {
             <div class="eyebrow" style="margin-bottom:14px;">${started ? "In progress" : "The rebuild"}</div>
             <div class="t-h2" style="margin-bottom:12px;">${started ? `Day ${day} of 90.` : "Start your 90-day reset."}</div>
             <p class="t-body" style="color:var(--text-secondary);${started ? "margin-bottom:16px;" : ""}">${started ? "Keep going — phases, weekly habits, and milestones." : "Rebuild your habits over 90 days, in three phases."}</p>
-            ${started ? `<div class="bar-track bar-track-lg"><span class="bar-fill" style="width:${pct}%"></span></div>` : ""}
+            ${started ? `<div class="bar-track bar-track-lg"><span class="bar-fill bar-fill-aurora" style="width:${pct}%"></span></div>` : ""}
           </div>
         </section>`;
       })()}
@@ -887,13 +897,25 @@ export const dashboardPage = {
       el.innerHTML = ""; // clear skeleton
       tickerTo(el, v, { fmt: x => Math.round(x) + "%" });
     };
-    sn("auraDis", dis); sn("auraMin", min); sn("auraInt", isc);
-    applyAura({ dis, min, int: isc });
-    const avg = (dis + min + isc) / 3;
     const ve = document.getElementById("auraVibe");
     const be = document.getElementById("auraBrief");
-    if (ve) ve.textContent = avg>=80?"Radiant.":avg>=65?"Focused.":avg>=45?"Steady.":avg>=25?"Drifting.":"Quiet.";
-    if (be) be.textContent = avg>=80?"Discipline up, distractions down. A great day.":avg>=65?"Focused. The shape of a productive day.":avg>=45?"Holding steady. Small wins compound.":avg>=25?"Reset gently. One small win starts the climb.":"Begin. The system is ready when you are.";
+    if (!hasAnyData) {
+      // Fresh account — a wall of 0% reads as "broken", not "calm".
+      // Show a quiet invitation instead of dead metrics.
+      ["auraDis","auraMin","auraInt"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = "—";
+      });
+      applyAura({ dis: 0, min: 0, int: 0 });
+      if (ve) ve.textContent = "Ready.";
+      if (be) be.textContent = "Tick your first habit and the orb wakes up.";
+    } else {
+      sn("auraDis", dis); sn("auraMin", min); sn("auraInt", isc);
+      applyAura({ dis, min, int: isc });
+      const avg = (dis + min + isc) / 3;
+      if (ve) ve.textContent = avg>=80?"Radiant.":avg>=65?"Focused.":avg>=45?"Steady.":avg>=25?"Drifting.":"Quiet.";
+      if (be) be.textContent = avg>=80?"Discipline up, distractions down. A great day.":avg>=65?"Focused. The shape of a productive day.":avg>=45?"Holding steady. Small wins compound.":avg>=25?"Reset gently. One small win starts the climb.":"Begin. The system is ready when you are.";
+    }
 
     // ── Lines — replace skeleton with real data ────────────────────────────
     const lt = document.getElementById("linesText");

@@ -1,7 +1,7 @@
 package com.rahul.lifeos.controllers;
 
 import com.rahul.lifeos.models.ProductPreview;
-import com.rahul.lifeos.services.ScrapperServices;
+import com.rahul.lifeos.services.ScraperService;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin(origins = "*")
@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/scrape")
 public class ScraperController {
 
-    private final ScrapperServices scrapperServices;
+    private final ScraperService scraperService;
 
-    public ScraperController(ScrapperServices scrapperServices) {
-        this.scrapperServices = scrapperServices;
+    public ScraperController(ScraperService scraperService) {
+        this.scraperService = scraperService;
     }
 
     @PostMapping
@@ -21,7 +21,7 @@ public class ScraperController {
         if (url == null || url.isEmpty()) {
             throw new RuntimeException("URL is required");
         }
-        return scrapperServices.scrapeProduct(url);
+        return scraperService.scrapeProduct(url);
     }
 
 }

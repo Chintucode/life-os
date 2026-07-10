@@ -4,13 +4,14 @@
  * Desktop: glass top nav with pill dock + settings gear (right)
  * Mobile:  5-tab bottom bar — no "More", no hidden features
  *
- * Tab mapping (both desktop + mobile) — 4 direct destinations:
+ * Tab mapping — 4 primary destinations + Settings as the 5th mobile tab:
  *   Tab 1 — Today    → #/dashboard   icon: home
  *   Tab 2 — Habits   → #/habits      icon: track_changes
  *   Tab 3 — Journal  → #/journal     icon: book_2
  *   Tab 4 — Money    → #/treasury    icon: account_balance_wallet
+ *   Tab 5 — You      → #/settings    icon: settings   (mobile bottom bar only)
  *
- * Settings:  gear icon in top-right on desktop; accessible from Today header on mobile
+ * Settings:  gear icon in top-right on desktop; "You" tab in bottom bar on mobile
  * Lines:     sub-tab within Habits
  * Aura:      surfaced as a card on Today dashboard
  * Reset:     a "Day X of 90" card on Today (a program, not a daily tab)
@@ -36,7 +37,8 @@ const ROUTE_TO_TAB = {
   "wrapped":      "journal",     // Month in Review — a Reflect destination
   "reset":        "dashboard",   // 90-day program — reached from a Today card
   "yearly_mirror":"dashboard",
-  "settings":     "dashboard",
+  // "settings" intentionally NOT mapped — it has its own 5th tab on mobile
+  // and the gear icon on desktop; no primary tab should highlight for it.
 };
 
 export function renderLayout({ routeId, content }) {
@@ -110,6 +112,17 @@ export function renderLayout({ routeId, content }) {
             <span class="tab-label">${tab.label}</span>
           </a>`;
         }).join("")}
+
+        <!-- 5th tab — Settings. Fills the CSS grid's 5th column; on desktop
+             the gear in the top nav serves this purpose instead. -->
+        <a href="#/settings"
+           class="tab-item ${isSettings ? "is-active" : ""}"
+           data-nav-id="settings"
+           aria-label="Settings"
+           aria-current="${isSettings ? "page" : "false"}">
+          <span class="tab-icon material-symbols-outlined">settings</span>
+          <span class="tab-label">You</span>
+        </a>
 
       </nav>
 
